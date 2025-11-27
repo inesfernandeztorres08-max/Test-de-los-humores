@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Test de los Cuatro Humores</title>
+<style>
+    body { font-family: Arial; max-width: 900px; margin: auto; padding: 20px; }
+    .pregunta { margin-bottom: 18px; }
+    h2 { margin-top: 40px; }
+    button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+</style>
+</head>
+
+<body>
+
+<h1>Test de los Cuatro Humores</h1>
+<p>Selecciona una respuesta para cada afirmación.</p>
+
+<form id="humoresForm">
+<div id="preguntas"></div>
+<button type="button" onclick="calcular()">Enviar resultados</button>
+</form>
+
+<script>
+const preguntas = [
+    "Me siento cómodo/a siendo el centro de atención en reuniones sociales.",
+    "Disfruto conocer gente nueva y hacer amigos con facilidad.",
+    "Me desagrada quedarme quieto/a; siempre busco actividad.",
+    "Sueldo cambiar rápidamente de interés o actividad.",
+    "Habitualmente me muestro optimista y alegre.",
+    "Me cuesta completar tareas que se vuelven monótonas.",
+    "Me resulta fácil iniciar conversaciones con desconocidos.",
+    "Busco experiencias nuevas y excitantes.",
+    "A menudo me dejo llevar por el momento y actúo sin pensar demasiado.",
+    "Me considero espontáneo/a y entusiasta.",
+    "Prefiero pasar desapercibido/a y evito llamar la atención. [R]",
+    "Me irrito cuando las situaciones sociales exigen paciencia y silencio. [R]",
+    "Me gusta tomar decisiones rápidas y dirigir a los demás.",
+    "Me enfado con facilidad cuando las cosas no avanzan.",
+    "Soy ambicioso/a y me marco objetivos ambiciosos.",
+    "Me siento cómodo/a asumiendo responsabilidades de liderazgo.",
+    "Detesto la pasividad o la falta de iniciativa en los demás.",
+    "Prefiero la acción inmediata antes que la planificación larga.",
+    "A veces me doy cuenta de que puedo ser dominante o autoritario/a.",
+    "Me motiva enfrentar retos difíciles.",
+    "Evito los conflictos y prefiero que otros lideren. [R]",
+    "Me cuesta tomar decisiones cuando hay presión. [R]",
+    "Me resulta difícil tolerar la incompetencia o la lentitud.",
+    "Las críticas me activan y las utilizo para responder con mayor energía.",
+    "Soy reflexivo/a y tiendo a analizar las cosas en profundidad.",
+    "Con frecuencia me preocupo por errores pasados.",
+    "Valoro la precisión, el orden y la calidad en mi trabajo.",
+    "Puedo sentir tristeza o nostalgia con facilidad.",
+    "Me considero una persona sensible y empática ante el sufrimiento ajeno.",
+    "Me cuesta adaptarme a cambios repentinos.",
+    "A menudo espero lo peor y me preparo para ello.",
+    "Disfruto actividades solitarias como pensar, leer o escribir.",
+    "Me resulta fácil dejar pasar las cosas y no darles demasiada importancia. [R]",
+    "No suelo sentirme afectado/a por críticas o desaprobaciones. [R]",
+    "Tengo altos estándares y me frustra no alcanzarlos.",
+    "Las pérdidas o fracasos me afectan profundamente durante tiempo.",
+    "Sueldo mantenerme tranquilo/a incluso en situaciones tensas.",
+    "Prefiero la rutina y las actividades estables a la incertidumbre.",
+    "Me considero una persona paciente y sosegada.",
+    "Evito confrontaciones y trato de mediar cuando surge un conflicto.",
+    "La gente suele describirme como confiable y constante.",
+    "Me cuesta tomar decisiones rápidas; prefiero pensar con calma.",
+    "Me siento incómodo/a con la calma y prefiero estar siempre en movimiento. [R]",
+    "Me resulta fácil perder la paciencia con la lentitud de los demás. [R]",
+    "Tiende a costarme expresar emociones intensas en público.",
+    "Ante cambios, suelo reaccionar lentamente hasta comprender la situación.",
+    "Prefiero procesos colaborativos y evitar ser impositivo/a.",
+    "Me adapto bien a tareas que requieren repetición y constancia."
+];
+
+const invertidos = [11,12,21,22,33,34,43,44]; // índices 11 = item 12, etc.
+
+function crearFormulario() {
+    const cont = document.getElementById("preguntas");
+    preguntas.forEach((p, i) => {
+        cont.innerHTML += `
+            <div class="pregunta">
+                <strong>${i+1}. ${p}</strong><br>
+                <label><input type="radio" name="p${i}" value="1"> Totalmente en desacuerdo</label><br>
+                <label><input type="radio" name="p${i}" value="2"> En desacuerdo</label><br>
+                <label><input type="radio" name="p${i}" value="3"> Ni de acuerdo ni en desacuerdo</label><br>
+                <label><input type="radio" name="p${i}" value="4"> De acuerdo</label><br>
+                <label><input type="radio" name="p${i}" value="5"> Totalmente de acuerdo</label>
+            </div>
+        `;
+    });
+}
+crearFormulario();
+
+
+function invertir(n) {
+    return {1:5,2:4,3:3,4:2,5:1}[n];
+}
+
+async function calcular() {
+    let respuestas = [];
+    for (let i = 0; i < preguntas.length; i++) {
+        let r = document.querySelector(`input[name="p${i}"]:checked`);
+        if (!r) { alert("Faltan preguntas por contestar."); return; }
+        let val = parseInt(r.value);
+        if (invertidos.includes(i+1)) val = invertir(val);
+        respuestas.push(val);
+    }
+
+    const sumS = respuestas.slice(0,12).reduce((a,b)=>a+b,0);
+    const sumC = respuestas.slice(12,24).reduce((a,b)=>a+b,0);
+    const sumM = respuestas.slice(24,36).reduce((a,b)=>a+b,0);
+    const sumF = respuestas.slice(36,48).reduce((a,b)=>a+b,0);
+
+    const textoEmail = `
+NUEVO RESULTADO DEL TEST DE LOS CUATRO HUMORES
+
+Puntuaciones:
+- Sanguíneo: ${sumS}
+- Colérico: ${sumC}
+- Melancólico: ${sumM}
+- Flemático: ${sumF}
+
+Respuestas individuales:
+${respuestas.map((r,i)=>`${i+1}. ${preguntas[i]} → ${r}`).join("\n")}
+`;
+
+    // ⬇️ CAMBIAR este endpoint por el tuyo de Formspree:
+    const endpoint = "https://formspree.io/f/xwpdozdy";
+
+    const data = new FormData();
+    data.append("email", "inesfernandeztorres08@gmail.com");
+    data.append("message", textoEmail);
+
+    await fetch(endpoint, { method: "POST", body: data });
+
+    alert("¡Tus resultados han sido enviados!");
+}
+</script>
+
+</body>
+</html>
